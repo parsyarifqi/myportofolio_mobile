@@ -73,6 +73,8 @@ void main() {
 
     Future<void> tap(Finder finder) async {
       await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      expect(finder.hitTestable(), findsOneWidget);
       await tester.tap(finder);
       await tester.pumpAndSettle();
     }
@@ -97,7 +99,10 @@ void main() {
     expect(logoutCount, 1);
     expect(find.text('Sesi berakhir, silakan login lagi.'), findsOneWidget);
     await login();
+    expect(auth.token, 'token-2');
+    expect(find.text('Sesi berakhir, silakan login lagi.'), findsNothing);
     await tap(save);
+    expect(savedExperience, isNotNull, reason: 'Retry should POST to the API');
     expect(find.text('Pengalaman berhasil ditambahkan!'), findsOneWidget);
     await tap(find.widgetWithText(TextButton, 'OK'));
 

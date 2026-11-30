@@ -95,7 +95,10 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         }
         if (!mounted) return;
         _showMessage('Sesi berakhir, silakan login lagi.');
-        await ensureLoggedIn(context);
+        final loggedIn = await ensureLoggedIn(context);
+        if (mounted && loggedIn) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        }
         return;
       } on Exception {
         if (!mounted) return;
