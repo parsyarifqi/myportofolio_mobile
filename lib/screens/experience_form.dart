@@ -11,6 +11,7 @@ class ExperienceFormPage extends StatefulWidget {
 
 class _ExperienceFormPageState extends State<ExperienceFormPage> {
   final _formKey = GlobalKey<FormState>();
+  final _thumbnailController = TextEditingController();
   final _startDateController = TextEditingController();
   final _endDateController = TextEditingController();
   DateTime? _startDate;
@@ -19,19 +20,21 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
 
   String _experienceName = "";
   String _description = "";
-  String _category = "Part-time";
+  String _category = "part-time";
 
-  final List<String> _categories = [
-    'Internship',
-    'Research',
-    'Part-time',
-    'Full-time',
-    'Freelance',
-    'Academics',
-  ];
+  final Map<String, String> _categories = {
+    'Internship':'internship',
+    'Research':'research',
+    'Part-time':'part-time',
+    'Full-time':'full-time',
+    'Freelance':'freelance',
+    'Academics':'academics',
+    'Volunteer':'volunteer',
+  };
 
   @override
   void dispose() {
+    _thumbnailController.dispose();
     _startDateController.dispose();
     _endDateController.dispose();
     super.dispose();
@@ -110,6 +113,34 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   ),
                 ),
 
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: TextFormField(
+                    controller: _thumbnailController,
+                    keyboardType: TextInputType.url,
+                    decoration: InputDecoration(
+                      labelText: 'URL Thumbnail (opsional)',
+                      hintText: 'https://example.com/thumbnail.jpg',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5.0),
+                      ),
+                    ),
+                    validator: (value) {
+                      final url = value?.trim() ?? '';
+                      if (url.isEmpty) return null;
+
+                      final uri = Uri.tryParse(url);
+                      if (uri == null ||
+                          (uri.scheme != 'http' && uri.scheme != 'https') ||
+                          uri.host.isEmpty ||
+                          RegExp(r'\s').hasMatch(url)) {
+                        return 'Masukkan URL thumbnail HTTP atau HTTPS yang valid.';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+
                 // === Category ===
                 Padding(
                   padding: const EdgeInsets.all(8.0),
@@ -121,11 +152,11 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       ),
                     ),
                     initialValue: _category,
-                    items: _categories
+                    items: _categories.entries
                         .map(
-                          (category) => DropdownMenuItem(
-                            value: category,
-                            child: Text(category),
+                          (entry) => DropdownMenuItem<String>(
+                            value: entry.value,
+                            child: Text(entry.key),
                           ),
                         )
                         .toList(),
@@ -188,6 +219,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                       ),
                       onPressed: () {
                         if (_formKey.currentState!.validate()) {
+                          final thumbnail = _thumbnailController.text.trim();
                           showDialog(
                             context: context,
                             builder: (context) {
@@ -203,6 +235,8 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                                       Text('Nama Pengalaman: $_experienceName'),
                                       Text('Deskripsi: $_description'),
                                       Text('Kategori: $_category'),
+                                      if (thumbnail.isNotEmpty)
+                                        Text('Thumbnail: $thumbnail'),
                                       Text(
                                         'Tanggal Dimulai: ${DateField.format(_startDate!)}',
                                       ),
