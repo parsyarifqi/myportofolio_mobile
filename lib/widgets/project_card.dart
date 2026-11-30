@@ -45,13 +45,15 @@ class ItemCard extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const ProjectListScreen()),
+                builder: (context) => const ProjectListScreen(),
+              ),
             );
-          }else if (item.name == "Lihat Pengalaman") {
+          } else if (item.name == "Lihat Pengalaman") {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const ExperienceListScreen()),
+                builder: (context) => const ExperienceListScreen(),
+              ),
             );
           }
         },

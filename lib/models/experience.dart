@@ -13,13 +13,10 @@ class Experience {
     required this.startedAt,
     this.endedAt,
     this.thumbnail,
-
- });
+  });
 
   factory Experience.fromJson(Map<String, dynamic> json) =>
       _$ExperienceFromJson(json);
-
-
 
   @JsonKey(includeToJson: false)
   final String? id;
