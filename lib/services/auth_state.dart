@@ -22,9 +22,13 @@ class AuthState extends ChangeNotifier {
 
     try {
       await _apiClient.logout(token: current);
+    } on ApiException catch (error) {
+      if (error.statusCode != 401) rethrow;
     } finally {
-      _token = null;
-      notifyListeners();
+      if (_token == current) {
+        _token = null;
+        notifyListeners();
+      }
     }
   }
 }

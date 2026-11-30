@@ -82,7 +82,20 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
         );
       } on ApiException catch (error) {
         if (!mounted) return;
-        _showMessage('Gagal menyimpan pengalaman: $error');
+        if (error.statusCode != 401) {
+          _showMessage('Gagal menyimpan pengalaman: $error');
+          return;
+        }
+        if (auth.token == token) {
+          try {
+            await auth.logout();
+          } on Exception {
+            // logout() clears the local session even if the request fails.
+          }
+        }
+        if (!mounted) return;
+        _showMessage('Sesi berakhir, silakan login lagi.');
+        await ensureLoggedIn(context);
         return;
       } on Exception {
         if (!mounted) return;

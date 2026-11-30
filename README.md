@@ -84,3 +84,17 @@ link percakapan AI yang saya gunakan dalam pengerjaan tugas individu 8:
 -Melakukan merge ke branch main agar tetap sinkron
 
 ### Progress Mingguan
+
+### Tugas 9
+
+Jalankan backend Django di port `8000`. Untuk menguji aplikasi di Firefox, jalankan Flutter dari folder proyek dan buka `http://localhost:8080`.
+
+```bash
+flutter run -d web-server --web-port=8080 --dart-define=API_BASE_URL=http://127.0.0.1:8000
+```
+
+Jika backend membatasi CORS, izinkan origin `http://localhost:8080`. Gunakan akun pemilik atau editor portofolio untuk menambahkan pengalaman.
+
+- Isi formulir pengalaman dan tekan **Save**. Jika belum login, masuk saat diminta. Setelah konfirmasi ditutup, daftar pengalaman mengambil data terbaru dari Django.
+- Untuk menguji sesi kedaluwarsa di lingkungan lokal, hapus token akun uji di Django Admin setelah login. Submit berikutnya akan menghapus sesi lokal, menampilkan pesan sesi berakhir, dan membuka login. Setelah login ulang, tekan **Save** untuk mengirim formulir yang masih terisi.
+- Jalankan `flutter analyze` dan `flutter test` sebelum push. Workflow **CI** berjalan saat push ke `individual-assignment-9` dan saat pull request. Atur variabel repositori `API_BASE_URL` untuk menentukan backend pada APK rilis.
