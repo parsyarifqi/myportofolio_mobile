@@ -1,3 +1,5 @@
+![CI](https://github.com/parsyarifqi/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)
+
 ### Tugas 7 ###
 
 ### Pertanyaan Reflektif
@@ -116,5 +118,21 @@ link percakapan AI yang saya gunakan dalam pengerjaan tugas individu 9: https://
 -Menegerjakan tugas/tutorial secara bertahap dalam langkah-langkah yang terstruktur
 -Melakukan commit setiap langkah atau setiap perbaikan bug/kesalahan yang dilakukan
 -Melakukan merge ke branch main agar tetap sinkron
+-Menjalankan dart run build_runner build --delete-conflicting-outputs
+-Menjalankan flutter run --dart-define=API_BASE_URL=http://localhost:8000
 
+### Progress Mingguan
+29 November: membuat model experience.dart
+29 November: menambahkan fungsi getExperiences() dan createExperience() di api_client.dart
+29 November: menambahkan file experience_detail_screen.dart dan experience_list_screen.dart serta memperbaiki url logout
+29 November: link experience list dari drawer dan home card.
+29 November: memastikan user sudah login sebelum mengakses add experience
+29 November: menambahkan field thumbnail di experience_form.dart
+29 November: menambahkan authenticated experience pada form submission
+29 November: menghandle status 401 dengan clear session
+29 November: menghapus widget boilerplate test
+29 November: unblock experience submission setelah relogin
+29 November: menjawab pertanyaan reflektif, menambahkan AI Disclosure, instruksi mingguan, dan progress Mingguan.
 
+### Link backend django
+https://github.com/parsyarifqi/myportofolio
