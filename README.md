@@ -85,16 +85,36 @@ link percakapan AI yang saya gunakan dalam pengerjaan tugas individu 8:
 
 ### Progress Mingguan
 
-### Tugas 9
+### Tugas 9 ###
 
-Jalankan backend Django di port `8000`. Untuk menguji aplikasi di Firefox, jalankan Flutter dari folder proyek dan buka `http://localhost:8080`.
+### Pertanyaan Reflektif 
 
-```bash
-flutter run -d web-server --web-port=8080 --dart-define=API_BASE_URL=http://127.0.0.1:8000
-```
+1. @JsonSerializable(fileRename: FieldRename.snake) digunakan untuk menentukan format JSON yang dikirim ke django. sehingga widget hanya mengisi field seperti startedAt dan endedAt lalu toJson() menghasilkan key started_at dan ended_at.
 
-Jika backend membatasi CORS, izinkan origin `http://localhost:8080`. Gunakan akun pemilik atau editor portofolio untuk menambahkan pengalaman.
+@JsonKey(includeToJson: false) membuat id tetap bisa id tetap bisa dibaca dari respons API, tetapi id tidak ikut disertakan saat model dikirim sebagai JSON.
 
-- Isi formulir pengalaman dan tekan **Save**. Jika belum login, masuk saat diminta. Setelah konfirmasi ditutup, daftar pengalaman mengambil data terbaru dari Django.
-- Untuk menguji sesi kedaluwarsa di lingkungan lokal, hapus token akun uji di Django Admin setelah login. Submit berikutnya akan menghapus sesi lokal, menampilkan pesan sesi berakhir, dan membuka login. Setelah login ulang, tekan **Save** untuk mengirim formulir yang masih terisi.
-- Jalankan `flutter analyze` dan `flutter test` sebelum push. Workflow **CI** berjalan saat push ke `individual-assignment-9` dan saat pull request. Atur variabel repositori `API_BASE_URL` untuk menentukan backend pada APK rilis.
+Contoh bug yang dicegah adalah ketika widget membuat Map<String, dynamic> sendiri dan menulis key startedAt, Django tidak menerima field wajib started_at dan bisa menolak submit dengan http 400. dengan Experience.toJson(), nama key berasal dari serialisasi model sehingga widget tidak perlu mengetik ulang.
+
+2. initState() menyimpan satu Future untuk setiap fetch data. build(() bisa dipanggil berulang kali selama screen yang sama masih terbuka. Jika getExperience9) dipoanggil langsung di build(), setiap rebuild bisa membuat request baru dan membuat indikator loading muncul lagi. Di ExperienceListSCreen, request pertama dibuat di initState(). saat pengguna menekan Retry atau refresh, _reload() akan sengaja mengganti Future agar daftar bisa dimuat ulang.
+
+ApiException menjaga informasi tentang kegagalan HTTP. Dengan melempar exception yang memuat status code dan pesan server, FutureBuilder bisa memakai snapshot.hasError untuk menampilkan pesan dan tombol Retry. Sebaliknya, jika API mengembalikan null, aplikasi dapat menampilkan pesan No Experiences found padahal server mengembalikan 404. List Kosong berarti request berhasil dan belum ada experience. Status code juga memungkinkan penanganan khsuus seperti menghapus sesi dan meminta login ulang saat menerima 401.
+
+3. TokenAuthentication membaca token dari header Authorization: <token> untuk mengotorisasi pengguna sedangkan SessionAuthentication membaca session cookie lalu mengenali sesion pengguna yang dibuat saat login.
+
+myportofolio_mobile menggunakan TokenAuthentication karena flutter mengakses django sebagai API. Saat login, flutter meminta token ke POST /api/v1/auth/token/, lalu menyimpan token di AuthState kemudian mengirimkan token tersebut pada request yang membutuhkan autentikasi. SessionAuthentication tetap dipakai untuk pengguna web yang sudah login ke Django. Browser mengirim cookie sessionid, lalu Django memakai sesi tersebut untuk mengenali pengguna. Untuk request yang mengubah data, seperti POST, autentikasi berbasis sesi juga memerlukan token CSRF. Pengguna web bisa memakai sesi yang sudah ada saat mengakses API yang mendukungnya.
+
+4. Job build (very_good_workflows) berfungsi menjalankan setup (build_runner untuk membuat berkas generated), lalu menjalankan pengecekan kualitas kode (dart format, flutter analyze, dan flutter test) sebagai syarat lolos sebelum build APK. Sementara Job build_apk berjalan setelah build sukses (needs: build), mengambil dependensi, menjalankan build_runner, membangun APK rilis (flutter build apk --release), lalu mengunggah app-release.apk sebagai artifact GitHub Actions.
+
+*.g.dart terletak di .gitignore meski CI membutuhkannya karena *.g.dart adalah kode hasil generasi otomatis, jadi menyimpannya di Git hanya menambah diff panjang dan memicu merge conflict saat model berubah. CI maupun developer bisa membuatnya ulang kapan saja lewat build_runner dari kode sumber model.
+
+### AI Disclosure
+Dengan ini saya menyatakan bahwa pengerjaan Tugas Individu 9 ini saya kerjakan dengan menggunakan bantuan AI. Strategi penggunaan AI saya adalah dengan meminta AI untuk membagi tahapan pengerjaan tugas menjadi beberapa step yang terstruktur agar progress pengerjaan tugas dapat di track dengan jelas. Saya meminta AI untuk mebuat saya turut ikut mengerjakan dan tidak hanya copy paste tanpa pikir panjang. Pada setiap langkahnya AI memberikan saya pertanyaan terkait pemahaman saya terhadap kode agar saya lebih dapat memahami alur kode yang saya buat. Selain itu saya juga menggunakan AI untuk melakukan debugging dan mendeteksi bug/kesalahan dalam kode saya.
+link percakapan AI yang saya gunakan dalam pengerjaan tugas individu 9: https://claude.ai/share/e6dde7f8-28d8-4923-aae4-f4dd00f7e9bf
+
+### Instruksi Setup Mingguan
+-Membuat branch baru sesuai dengan tugas/tutorial yang diberikan
+-Menegerjakan tugas/tutorial secara bertahap dalam langkah-langkah yang terstruktur
+-Melakukan commit setiap langkah atau setiap perbaikan bug/kesalahan yang dilakukan
+-Melakukan merge ke branch main agar tetap sinkron
+
+
